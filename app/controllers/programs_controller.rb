@@ -4,9 +4,7 @@ class ProgramsController < ApplicationController
     Program.reset_stale_listened!
 
     @program = Program.new
-    # Step 4: 次回更新日が近い順にソート
-    @unlistened_programs = Program.where(listened: [false, nil]).sort_by { |p| p.next_update_date || Date.new(9999, 12, 31) }
-    @listened_programs = Program.where(listened: true).sort_by { |p| p.next_update_date || Date.new(9999, 12, 31) }
+    load_program_lists
   end
 
   def list
@@ -20,7 +18,8 @@ class ProgramsController < ApplicationController
     if @program.save
       redirect_to root_path
     else
-      render :index
+      load_program_lists
+      render :index, status: 422
     end
   end
 
@@ -34,7 +33,7 @@ class ProgramsController < ApplicationController
     if @program.update(program_params)
       redirect_to programs_path
     else
-      render :edit
+      render :edit, status: 422
     end
   end
 
@@ -56,7 +55,20 @@ class ProgramsController < ApplicationController
 
   private
 
+  def load_program_lists
+    # Step 4: 次回更新日が近い順にソート
+    @unlistened_programs = Program.where(listened: [false, nil]).sort_by { |p| p.next_update_date || Date.new(9999, 12, 31) }
+    @listened_programs = Program.where(listened: true).sort_by { |p| p.next_update_date || Date.new(9999, 12, 31) }
+  end
+
   def program_params
-    params.require(:program).permit(:name, :frequency_type, :weekday, :week_of_month, :base_date)
+    attributes = params.require(:program).permit(:name, :frequency_type, :weekday, :week_of_month, :base_date)
+
+    # 選択肢にない頻度は、例外ではなく「未選択」の入力エラーにする
+    if attributes.key?(:frequency_type) && !Program.frequency_types.key?(attributes[:frequency_type])
+      attributes[:frequency_type] = nil
+    end
+
+    attributes
   end
 end

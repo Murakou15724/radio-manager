@@ -1,0 +1,22 @@
+.form-errors {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent-red);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.form-errors p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.form-errors ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+/* Railsがエラーの項目を包む要素。配置を崩さないよう、ないものとして扱う */
+.field_with_errors {
+  display: contents;
+}

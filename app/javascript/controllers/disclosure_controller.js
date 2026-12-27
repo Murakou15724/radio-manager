@@ -6,6 +6,11 @@ export default class extends Controller {
   connect() {
     if (this.hasToggleLabelTarget) {
       this.openLabel = this.toggleLabelTarget.textContent
+
+      // 入力エラーで再表示されたときは、開いた状態から始まる
+      if (this.panelTarget.classList.contains("is-open")) {
+        this.toggleLabelTarget.textContent = "閉じる"
+      }
     }
   }
 
