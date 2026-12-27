@@ -44,7 +44,7 @@
 | 区分 | 採用技術 | 根拠 |
 |---|---|---|
 | 言語 | Ruby 3.2.0 | `Gemfile` の `ruby "3.2.0"`、`Dockerfile` の `RUBY_VERSION` |
-| Web フレームワーク | Ruby on Rails 7.1 系 | `Gemfile` の `rails "~> 7.1.0"`、`config/application.rb` の `config.load_defaults 7.1` |
+| Web フレームワーク | Ruby on Rails 8.1 系 | `Gemfile` の `rails "~> 8.1.0"`、`config/application.rb` の `config.load_defaults 7.1` |
 | 画面 | ERB によるサーバーサイド HTML | `app/views/**/*.html.erb` |
 | JavaScript | Turbo、Stimulus、Importmap | `Gemfile`、`app/javascript/application.js`、`config/importmap.rb` |
 | CSS／アセット | Sprockets、`app/assets/stylesheets/application.css` | `Gemfile`、`app/views/layouts/application.html.erb` |
