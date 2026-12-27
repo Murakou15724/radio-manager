@@ -41,7 +41,8 @@ class ProgramsController < ApplicationController
   def destroy
     @program = Program.find(params[:id])
     @program.destroy
-    redirect_to request.referer || programs_path
+    # 削除した番組の編集画面へ戻ると404になるため、常に番組一覧へ移る
+    redirect_to list_programs_path, status: :see_other
   end
 
   def toggle
