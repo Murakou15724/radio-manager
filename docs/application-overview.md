@@ -63,6 +63,7 @@
 | HTTP | パス | 処理／画面 | 認証 | 備考 |
 |---|---|---|---|---|
 | GET | `/up` | `Rails::HealthController#show`（Rails標準） | 不要 | ヘルスチェック/死活監視用。`ApplicationController`を経由しないためDBアクセスなし |
+| GET | `/ping` | `PingController#show` | 不要 | 停止防止用。DBの予約（pg_cron）から10分ごとに呼ばれ、DBへ `SELECT 1` を送って200を返す |
 | GET | `/login` | `SessionsController#new` | 不要 | ログイン画面 |
 | POST | `/login` | `SessionsController#create` | 不要 | パスワード照合なしで認証状態にする |
 | DELETE | `/logout` | `SessionsController#destroy` | 必要 | セッションの認証フラグを削除 |
@@ -199,7 +200,7 @@ production は credentials の復号鍵を必要とする。Rails のコメン�
 
 - `bin/setup` は Bundler の準備、`db:prepare`、ログ／一時ファイル削除、Rails 再起動を行う。
 - `Procfile` は `bundle exec puma -C config/puma.rb` を起動する。
-- `bin/render-build.sh` は bundle install、アセットの precompile／clean、`db:migrate` を行う。ファイル名と production 設定のコメントは Render を示すが、実際のホスティング先は確認できない。
+- `bin/render-build.sh` は bundle install、アセットの precompile／clean、`db:migrate`、停止防止の予約（`keep_alive:schedule`）を行う。ファイル名と production 設定のコメントは Render を示すが、実際のホスティング先は確認できない。
 - `Dockerfile` は production 環境のマルチステージビルドで、entrypoint は Rails server 起動時に `db:prepare` を行う。
 - `docker-compose.yml` は PostgreSQL 15 と Web サービスを定義し、ポート 3000 を公開する意図の内容である。
 - development／test は `config/database.yml` 上 SQLite、production は `DATABASE_URL` である。

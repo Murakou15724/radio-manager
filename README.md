@@ -50,13 +50,20 @@ docker compose up
 
 その他の環境変数や運用上の注意点は [`docs/application-overview.md`](docs/application-overview.md) の「環境変数、起動、デプロイ」を参照してください。
 
-## スリープ防止の定期アクセス
+## 停止防止
 
-GitHub Actions の `Keep alive` が、毎日 **日本時間8:00〜23:55の5分間隔**（1日192回）で、認証不要の `https://stylish-radio-manager.onrender.com/up` にアクセスします。
+デプロイ時に `bin/render-build.sh` が `keep_alive:schedule` を実行し、DB（Supabase の pg_cron）に予約 `radio_manager_ping` を入れます。毎日 **日本時間8:00〜23:50に10分ごと** に、認証不要の `/ping` を呼び、サイトとDBの両方を起こしておきます。
 
-1. `.github/workflows/keep-alive.yml` をデフォルトブランチに反映します。
-2. **Actions → Keep alive → Run workflow** で手動実行し、成功することを確認します。
+- アクセス先は、Render が自動で設定する `RENDER_EXTERNAL_URL` から決まります。手元の環境では設定されていないため、予約は入りません。
+- 予約に失敗しても、デプロイは続きます。デプロイログの `keep_alive:` の行で結果を確認できます。
+- Render 無料枠の稼働時間は、同じワークスペースの全サービス合計で月750時間です。このアプリだけで月に約500時間使うため、同じワークスペースに常時起こしているサービスを増やすときは注意してください。
 
-アクセス先を変更する場合は、ワークフローの `APP_URL` を本番アプリのベースURLに変更してください。`/up` は自動で付加されます。
+動いているかどうかは、Supabase の SQL Editor で確認できます。
 
-通信エラーやHTTPエラーはジョブの失敗として記録され、一時的な通信障害などは最大3回再試行します。[GitHub Actionsの仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)により、混雑時は実行が遅延・欠落する場合があり、厳密な5分間隔は保証されません。また、公開リポジトリでは60日間リポジトリへの活動がないと定期実行が自動停止するため、停止時はActions画面から再度有効化してください。
+```sql
+SELECT status, start_time FROM cron.job_run_details
+WHERE jobid = (SELECT jobid FROM cron.job WHERE jobname = 'radio_manager_ping')
+ORDER BY start_time DESC LIMIT 5;
+```
+
+止めるときは、`SELECT cron.unschedule('radio_manager_ping');` を実行し、`bin/render-build.sh` から `keep_alive:schedule` を外します。

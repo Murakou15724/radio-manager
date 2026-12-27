@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
-  # ヘルスチェック / cron-jobからの死活監視用。ApplicationControllerを経由しないため認証不要かつ軽量。
+  # Renderのヘルスチェック用。ApplicationControllerを経由しないため認証不要かつ軽量。
   get "up" => "rails/health#show", as: :rails_health_check
+  # 停止防止。DBの予約(keep_alive:schedule)から10分ごとに呼ばれる。認証不要。
+  get "ping" => "ping#show"
 
   root "programs#index"
   get "/settings", to: "settings#index", as: :settings
