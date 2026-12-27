@@ -1,0 +1,14 @@
+<%# 前回(左端)から次回(右端)までの更新周期。目盛り1つが1日、針が今日。 %>
+<% ratio = program.cycle_progress_ratio %>
+<% days = program.days_until_next_update %>
+<div class="program-card-schedule">
+  <% if ratio %>
+    <div class="dial" aria-hidden="true" style="--dial-days: <%= Program::CYCLE_LENGTH_DAYS[program.frequency_type] %>; --dial-position: <%= ratio.round(4) %>;">
+      <span class="dial-needle"></span>
+    </div>
+    <p class="days-left">あと<strong><%= days %></strong>日</p>
+  <% else %>
+    <div class="dial is-unset" aria-hidden="true"></div>
+    <p class="days-left">日程未設定</p>
+  <% end %>
+</div>
