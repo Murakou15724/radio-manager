@@ -14,7 +14,7 @@
     <div class="form-row">
       <div class="form-group">
         <%= f.label :frequency_type, "頻度" %>
-        <%= f.select :frequency_type, [["毎週", "weekly"], ["隔週", "biweekly"], ["月1", "monthly"]] %>
+        <%= f.select :frequency_type, [["毎週", "weekly"], ["隔週", "biweekly"], ["月1", "monthly"]], {}, data: { controller: "schedule-fields", action: "schedule-fields#update" } %>
       </div>
 
       <div class="form-group">
@@ -24,12 +24,12 @@
     </div>
 
     <div class="form-row">
-      <div class="form-group">
+      <div class="form-group" data-schedule-for="monthly">
         <%= f.label :week_of_month, "第何週（月1用）" %>
         <%= f.number_field :week_of_month %>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" data-schedule-for="biweekly">
         <%= f.label :base_date, "基準日（隔週用）" %>
         <%= f.date_field :base_date %>
       </div>
@@ -44,5 +44,5 @@
 </section>
 
 <div class="page-back-link">
-  <%= link_to "← 一覧に戻る", programs_path %>
+  <%= link_to "← 一覧に戻る", list_programs_path %>
 </div>

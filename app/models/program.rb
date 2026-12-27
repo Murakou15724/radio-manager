@@ -9,6 +9,9 @@ class Program < ApplicationRecord
   validates :weekday, inclusion: { in: 0..6 }, allow_nil: true
   validates :week_of_month, inclusion: { in: 1..5 }, allow_nil: true
 
+  # 第何週は、月1の番組だけが使う
+  before_validation(on: :create) { self.week_of_month = nil unless monthly? }
+
   def frequency_label
     case frequency_type
     when "weekly"

@@ -37,13 +37,13 @@
         <span class="detail-label">曜日</span>
         <span class="detail-value"><%= program.weekday_label || "-" %></span>
       </div>
-      <% if program.base_date.present? %>
+      <% if program.biweekly? && program.base_date.present? %>
         <div class="detail-item">
           <span class="detail-label">基準日</span>
           <span class="detail-value"><%= program.base_date.strftime("%m/%d") %></span>
         </div>
       <% end %>
-      <% if program.week_of_month.present? %>
+      <% if program.monthly? && program.week_of_month.present? %>
         <div class="detail-item">
           <span class="detail-label">第何週</span>
           <span class="detail-value">第<%= program.week_of_month %>週</span>
