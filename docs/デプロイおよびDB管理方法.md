@@ -97,6 +97,7 @@ Render の **Environment** タブで以下を設定する。
 |---|---|---|
 | `DATABASE_URL` | Supabase の接続文字列（§2.2） | 必須。Web 実行時だけでなくビルド時（`db:migrate`）にも使われる |
 | `RAILS_MASTER_KEY` | ローカルの `config/master.key` の中身 | 必須。`config.require_master_key = true`（`config/environments/production.rb`）のため、これがないと起動しない。ローカルで `cat config/master.key` の内容をコピーし、Render 側では "Secret" として登録する（このファイル自体は `.gitignore` によりリポジトリには含まれていない） |
+| `APP_PASSWORD` | 12文字以上の、ほかで使っていないパスワード | 必須。未設定または短いと、誰もログインできない。変えると、ログイン中の端末もすべてログアウトになる |
 | `RAILS_ENV` | `production` | Render の Ruby 環境では自動設定されないため明示する |
 | `RAILS_SERVE_STATIC_FILES` | `true` | `config/environments/production.rb` の `config.public_file_server.enabled` がこれを見て静的ファイル配信を有効にする |
 | `RAILS_LOG_LEVEL` | `info`（任意） | 未設定時は `info` がデフォルト |
@@ -144,13 +145,9 @@ RAILS_ENV=production RAILS_MASTER_KEY=xxxxxxxx DATABASE_URL="postgres://postgres
 
 ## 6. 公開前に確認すべきこと（セキュリティ）
 
-このアプリは [`docs/improvement-recommendations.md`](./improvement-recommendations.md) に記載の通り、**ログインにパスワード照合がない**（ボタン押下のみで誰でもログインできる）仕様になっている。Render にデプロイすると URL を知っている人は誰でもアプリを操作できる状態になるため、個人利用を想定する場合は以下のいずれかを検討すること。
-
-- URL を第三者に共有しない（実質的な非公開運用）
-- Render の有料プランで利用できる IP 許可リストなど、ネットワークレベルでのアクセス制限を設定する
-- リバースプロキシや Cloudflare Access 等、Render の手前に認証レイヤーを追加する
-
-また `/settings` 画面は DB のホスト名・データベース名・ユーザー名を表示する仕様が残っている（パスワードは非表示化済み）。本番の Supabase 接続情報が画面に出ること自体が許容できない場合は、`app/controllers/settings_controller.rb` と `app/views/settings/index.html.erb` の該当箇所を無効化すること。
+- `APP_PASSWORD` を設定していること。12文字以上でないとログインできない。
+- ログインの試行は、送信元ごとに10分間に10回まで。
+- `/up` と `/ping` はログインなしで使えるが、番組の情報は返さない。
 
 ## 7. （代替手段）Dockerfile を使ったデプロイ
 

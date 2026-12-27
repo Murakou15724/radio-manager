@@ -12,6 +12,13 @@
     <p class="login-copy">お気に入りのラジオ番組を、聴き逃さない。</p>
 
     <%= form_with url: login_path, method: :post, class: "login-form" do %>
+      <div class="form-group">
+        <%= label_tag :password, "パスワード" %>
+        <%= password_field_tag :password, nil, autocomplete: "current-password", required: true, autofocus: true, "aria-describedby": ("login-error" if @error) %>
+      </div>
+      <% if @error %>
+        <p id="login-error" class="login-error" role="alert"><%= @error %></p>
+      <% end %>
       <%= submit_tag "ログイン", class: "primary-button submit-button" %>
     <% end %>
   </div>
