@@ -32,6 +32,8 @@ bin/rails server
 bin/rails test
 ```
 
+PRを作ったときと `main` に変更が入ったときは、GitHub Actions の `Test` が同じテストを自動で実行します。
+
 ## Docker で起動する場合
 
 ```bash
