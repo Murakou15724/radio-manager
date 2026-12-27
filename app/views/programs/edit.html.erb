@@ -38,7 +38,7 @@
   <% end %>
 
   <div class="form-section-footer">
-    <%= button_to "この番組を削除", program_path(@program), method: :delete, data: { confirm: "本当に削除しますか？" }, class: "ghost-button ghost-button-danger" %>
+    <%= button_to "この番組を削除", program_path(@program), method: :delete, form: { data: { turbo_confirm: "本当に削除しますか？" } }, class: "ghost-button ghost-button-danger" %>
   </div>
 </section>
 

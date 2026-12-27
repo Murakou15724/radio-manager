@@ -53,7 +53,7 @@
 
     <div class="program-actions">
       <%= link_to "編集", edit_program_path(program), class: "ghost-button" %>
-      <%= button_to "削除", program_path(program), method: :delete, data: { confirm: "本当に削除しますか？" }, class: "ghost-button ghost-button-danger" %>
+      <%= button_to "削除", program_path(program), method: :delete, form: { data: { turbo_confirm: "本当に削除しますか？" } }, class: "ghost-button ghost-button-danger" %>
     </div>
   </div>
 </li>
