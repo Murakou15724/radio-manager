@@ -1,5 +1,5 @@
 class Program < ApplicationRecord
-  enum frequency_type: { weekly: 0, biweekly: 1, monthly: 2 }
+  enum :frequency_type, { weekly: 0, biweekly: 1, monthly: 2 }
 
   # weekday・base_date・week_of_month は、番組の登録後に設定する運用を許容するため
   # 未設定(nil)自体は許可し、値が入っている場合のみ範囲を検証する。

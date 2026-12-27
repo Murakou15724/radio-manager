@@ -3,7 +3,7 @@ source "https://rubygems.org"
 ruby "3.2.0"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 7.1.0"
+gem "rails", "~> 8.1.0", ">= 8.1.4.1"
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
@@ -47,7 +47,7 @@ gem "bootsnap", require: false
 # gem "image_processing", "~> 1.2"
 
 group :development, :test do
-  gem "sqlite3", "~> 1.6"
+  gem "sqlite3", ">= 2.1"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ]
 end
@@ -65,7 +65,7 @@ group :development do
 end
 
 group :test do
-  # Rails 7.1 is not compatible with minitest 6
+  # minitest 6 では、テストで使う minitest/mock が別のgemに分かれたため、5系を使う
   gem "minitest", "~> 5.1"
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
