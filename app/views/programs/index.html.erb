@@ -1,9 +1,8 @@
 <div class="page-intro">
-  <p class="page-eyebrow" data-controller="clock">
+  <h1 class="page-title">今日のラジオ</h1>
+  <p class="page-date" data-controller="clock">
     <span data-clock-target="date">----年--月--日</span>
   </p>
-  <h1 class="page-title">今日のラジオ</h1>
-  <p class="page-subtitle">次に聴く番組をチェックしよう</p>
 </div>
 
 <section class="quick-add" data-controller="disclosure">
@@ -50,11 +49,11 @@
 
 <section class="filter-bar" data-controller="filter">
   <div class="filter-search">
-    <span class="filter-search-icon">🔍</span>
     <input
       type="text"
       class="filter-search-input"
       placeholder="番組名で検索"
+      aria-label="番組名で検索"
       data-filter-target="input"
       data-action="input->filter#search"
     >

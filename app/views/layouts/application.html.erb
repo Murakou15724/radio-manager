@@ -3,7 +3,7 @@
   <head>
     <title>RADIO MANAGER</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#0a0a12">
+    <meta name="theme-color" content="#17332d">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -24,16 +24,12 @@
     <div class="app-shell">
       <header class="top-bar">
         <div class="brand-group">
-          <%= link_to root_path, class: "brand" do %>
-            <span class="brand-mark">📻</span>
-            <span class="brand-name">RADIO<span class="brand-name-accent">MANAGER</span></span>
-          <% end %>
+          <%= link_to "Radio Manager", root_path, class: "brand" %>
           <span class="app-version">v<%= app_version %></span>
         </div>
 
         <div class="top-bar-right">
           <div class="live-clock" data-controller="clock">
-            <span class="live-dot"></span>
             <span class="live-clock-time" data-clock-target="time">--:--:--</span>
           </div>
           <button
@@ -41,6 +37,7 @@
             data-controller="theme"
             data-action="click->theme#toggle"
             title="テーマを切り替え"
+            aria-label="テーマを切り替え"
           >🌙</button>
         </div>
       </header>

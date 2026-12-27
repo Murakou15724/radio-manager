@@ -1,17 +1,15 @@
 <div class="page-intro">
-  <p class="page-eyebrow">📋 ライブラリ</p>
   <h1 class="page-title">すべての番組</h1>
-  <p class="page-subtitle">登録済みの番組一覧</p>
 </div>
 
 <% if @programs.any? %>
   <section class="filter-bar" data-controller="filter">
     <div class="filter-search">
-      <span class="filter-search-icon">🔍</span>
       <input
         type="text"
         class="filter-search-input"
         placeholder="番組名で検索"
+        aria-label="番組名で検索"
         data-filter-target="input"
         data-action="input->filter#search"
       >
@@ -35,14 +33,13 @@
           <%= render "program_row", program: program, filterable: true %>
         <% end %>
       </ul>
-      <p class="filter-empty is-hidden" data-filter-target="empty">🔍 一致する番組が見つかりません</p>
+      <p class="filter-empty is-hidden" data-filter-target="empty">一致する番組が見つかりません</p>
     </section>
   </section>
 <% else %>
   <section class="empty-section">
-    <div class="empty-illustration">📻</div>
     <h2>まだ番組が登録されていません</h2>
-    <p>メインページから番組を追加しましょう</p>
-    <%= link_to "メインページへ", root_path, class: "primary-button action-button" %>
+    <p>メインの「番組を追加」から登録できます</p>
+    <%= link_to "番組を追加しに行く", root_path, class: "primary-button action-button" %>
   </section>
 <% end %>
