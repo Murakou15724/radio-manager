@@ -88,15 +88,13 @@ class Program < ApplicationRecord
       from_date - days_behind
 
     when "biweekly"
-      return nil if base_date.nil? || weekday.nil? || from_date < base_date
+      return nil if base_date.nil? || weekday.nil?
 
-      candidate = from_date - ((from_date.wday - weekday) % 7)
-      while candidate >= base_date
-        return candidate if (candidate - base_date).to_i % 14 == 0
-        candidate -= 7
-      end
+      # next_update_date と同じ起点(base_date 以降で最初に指定曜日と一致する日)から数える
+      first_occurrence = base_date + ((weekday - base_date.wday) % 7)
+      return nil if from_date < first_occurrence
 
-      nil
+      from_date - (from_date - first_occurrence).to_i % 14
 
     when "monthly"
       return nil if weekday.nil? || week_of_month.nil?
