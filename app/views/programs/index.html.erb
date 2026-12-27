@@ -6,14 +6,15 @@
   <p class="page-subtitle">次に聴く番組をチェックしよう</p>
 </div>
 
-<section class="quick-add" data-controller="disclosure">
+<section class="quick-add <%= "is-open" if @program.errors.any? %>" data-controller="disclosure">
   <button type="button" class="quick-add-toggle" data-action="click->disclosure#toggle">
     <span class="quick-add-toggle-icon">+</span>
     <span data-disclosure-target="toggleLabel">番組を追加</span>
   </button>
 
-  <div class="quick-add-panel" data-disclosure-target="panel">
+  <div class="quick-add-panel <%= "is-open" if @program.errors.any? %>" data-disclosure-target="panel">
     <%= form_with model: @program, local: true, class: "program-form" do |f| %>
+      <%= render "form_errors", program: @program %>
       <div class="form-group">
         <%= f.label :name, "番組名" %>
         <%= f.text_field :name, placeholder: "番組名を入力" %>

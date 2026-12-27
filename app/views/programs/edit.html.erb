@@ -5,6 +5,7 @@
 
 <section class="form-section">
   <%= form_with model: @program, local: true, class: "program-form" do |f| %>
+    <%= render "form_errors", program: @program %>
     <div class="form-group">
       <%= f.label :name, "番組名" %>
       <%= f.text_field :name %>

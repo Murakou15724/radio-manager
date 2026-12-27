@@ -1,0 +1,10 @@
+<% if program.errors.any? %>
+  <div class="form-errors" role="alert">
+    <p>入力内容を確認してください。</p>
+    <ul>
+      <% program.errors.each do |error| %>
+        <li><%= program_error_message(error) %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
