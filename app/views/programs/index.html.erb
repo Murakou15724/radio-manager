@@ -48,7 +48,8 @@
   </div>
 </section>
 
-<section class="filter-bar" data-controller="filter">
+<div data-controller="filter">
+<section class="filter-bar">
   <div class="filter-search">
     <span class="filter-search-icon">🔍</span>
     <input
@@ -67,10 +68,10 @@
     <button type="button" class="chip" data-frequency="monthly" data-filter-target="chip" data-action="click->filter#filterByChip">月1</button>
   </div>
 
-  <section class="program-section">
+  <section class="program-section" data-filter-target="group">
     <div class="section-header">
       <h2>未聴取の番組</h2>
-      <span class="section-count"><%= @unlistened_programs.count %></span>
+      <span class="section-count" data-filter-target="count"><%= @unlistened_programs.count %></span>
     </div>
 
     <% if @unlistened_programs.any? %>
@@ -79,7 +80,7 @@
           <%= render "program_card", program: program, filterable: true %>
         <% end %>
       </ul>
-      <p class="filter-empty is-hidden" data-filter-target="empty">🔍 一致する番組が見つかりません</p>
+      <p class="filter-empty is-hidden" data-filter-target="empty">一致する番組が見つかりません</p>
     <% else %>
       <div class="empty-state">
         <div class="empty-icon">✓</div>
@@ -89,11 +90,11 @@
   </section>
 </section>
 
-<details class="collapsible-listened">
+<details class="collapsible-listened" data-filter-target="group">
   <summary>
     <div>
       <h2>聴取済みの番組</h2>
-      <span class="summary-count"><%= @listened_programs.count %></span>
+      <span class="summary-count" data-filter-target="count"><%= @listened_programs.count %></span>
     </div>
     <span class="chevron">›</span>
   </summary>
@@ -101,9 +102,10 @@
     <% if @listened_programs.any? %>
       <ul class="program-grid">
         <% @listened_programs.each do |program| %>
-          <%= render "program_card", program: program %>
+          <%= render "program_card", program: program, filterable: true %>
         <% end %>
       </ul>
+      <p class="filter-empty is-hidden" data-filter-target="empty">一致する番組が見つかりません</p>
     <% else %>
       <div class="empty-state">
         <div class="empty-icon">🎵</div>
@@ -112,3 +114,4 @@
     <% end %>
   </div>
 </details>
+</div>
