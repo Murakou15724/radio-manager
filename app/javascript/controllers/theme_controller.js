@@ -37,10 +37,10 @@ export default class extends Controller {
   }
 
   updateIcon(theme) {
-    const element = this.element
-    if (element && element.classList.contains('theme-toggle-btn')) {
-      // ダークモードの場合は月アイコン、ライトモードの場合は太陽アイコンを表示
-      element.textContent = theme === 'dark' ? '🌙' : '☀️'
-    }
+    // 設定画面のボタンから切り替えたときも、上部のアイコンをそろえる
+    // ダークモードの場合は月アイコン、ライトモードの場合は太陽アイコンを表示
+    document.querySelectorAll('.theme-toggle-btn').forEach((button) => {
+      button.textContent = theme === 'dark' ? '🌙' : '☀️'
+    })
   }
 }

@@ -32,7 +32,7 @@ class ProgramsController < ApplicationController
     @program = Program.find(params[:id])
 
     if @program.update(program_params)
-      redirect_to programs_path
+      redirect_to list_programs_path
     else
       render :edit
     end
