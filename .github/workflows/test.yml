@@ -10,12 +10,13 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest は新しいOSに変わると、使用中のRubyの配布版がなくなることがあるため固定する
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       RAILS_ENV: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Rubyの版は .ruby-version から決まる
       - uses: ruby/setup-ruby@v1
