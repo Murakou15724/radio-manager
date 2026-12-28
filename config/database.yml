@@ -15,3 +15,7 @@ test:
 production:
   <<: *default
   url: <%= ENV['DATABASE_URL'] %>
+  # SupabaseのTransaction pooler(6543番)は、1つのDB接続を複数の処理で使い回すため、
+  # 接続に結び付く prepared statement と advisory lock を使うと、エラーになる
+  prepared_statements: false
+  advisory_locks: false
