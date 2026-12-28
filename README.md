@@ -20,11 +20,17 @@ bin/rails db:prepare
 
 ## 起動
 
+ログイン用のパスワードを `.env` に書きます（12文字以上。`.env` はGitの対象外です）。
+
+```
+APP_PASSWORD=好きなパスワード
+```
+
 ```bash
 bin/rails server
 ```
 
-`http://localhost:3000` にアクセスすると、ログイン画面が表示されます（現状パスワードは不要で、ログインボタンを押すだけでログインできます）。
+`http://localhost:3000` にアクセスすると、ログイン画面が表示されます。
 
 ## テスト
 
@@ -46,6 +52,7 @@ docker compose up
 
 | 変数 | 用途 |
 |---|---|
+| `APP_PASSWORD` | ログイン用のパスワード。12文字以上。未設定または短いと、誰もログインできない。変えると、ログイン中の端末もすべてログアウトになる |
 | `DATABASE_URL` | production の DB 接続先 |
 | `RAILS_MASTER_KEY` | production で credentials を復号するための鍵 |
 | `REDIS_URL` | Action Cable（production）用。現状 Redis gem は未導入で未使用 |

@@ -18,14 +18,13 @@
 
 ### 2.2 実装済みの機能
 
-- パスワード不要のログイン（ログインボタン押下のみ）とログアウト
+- 共通のパスワード（`APP_PASSWORD`）によるログインとログアウト
 - 番組の登録、一覧、編集、削除
 - 毎週・隔週・月1回の更新日計算
 - 未聴取／聴取済みの切り替え
 - 新しい更新回を検出した際の未聴取への自動リセット
 - 次回更新日順の表示と、更新日までの日数表示
 - ブラウザーの `localStorage` を使ったライト／ダークテーマの保存
-- 設定画面でのデータベース接続設定の表示
 
 根拠: `SessionsController#create` / `destroy`、`ProgramsController#index` / `create` / `list` / `edit` / `update` / `destroy` / `toggle`、`Program` の日付計算メソッド群、`app/javascript/controllers/theme_controller.js` の `ThemeController`
 
@@ -56,7 +55,7 @@
 
 ## 4. 画面、ルート、認証
 
-`ApplicationController` は全アクションの前に `require_login` を実行する。例外は、`SessionsController` が明示的に除外するログイン画面とログイン処理だけである。認証はパスワード照合を行わず、ログイン画面の送信（POST `/login`）を受けると無条件に `session[:authenticated] = true` を保存する方式である（2026-08-12 の対応でパスワード照合を撤廃）。利用者テーブルはない。
+`ApplicationController` は全アクションの前に `require_login` を実行する。例外は、`SessionsController` が明示的に除外するログイン画面とログイン処理だけである。認証は、環境変数 `APP_PASSWORD`（12文字以上）との照合で行う。成功すると、パスワードから作った印を `session[:login]` に保存し、30日間有効にする。パスワードを変えると、以前のログインはすべて無効になる。未設定または短いときは、誰もログインできない。
 
 根拠: `app/controllers/application_controller.rb` の `ApplicationController#require_login` / `logged_in?`、`app/controllers/sessions_controller.rb` の `SessionsController#create`
 
@@ -65,7 +64,7 @@
 | GET | `/up` | `Rails::HealthController#show`（Rails標準） | 不要 | ヘルスチェック/死活監視用。`ApplicationController`を経由しないためDBアクセスなし |
 | GET | `/ping` | `PingController#show` | 不要 | 停止防止用。DBの予約（pg_cron）から10分ごとに呼ばれ、DBへ `SELECT 1` を送って200を返す |
 | GET | `/login` | `SessionsController#new` | 不要 | ログイン画面 |
-| POST | `/login` | `SessionsController#create` | 不要 | パスワード照合なしで認証状態にする |
+| POST | `/login` | `SessionsController#create` | 不要 | パスワードを照合し、認証状態にする。10分間に10回を超えると429 |
 | DELETE | `/logout` | `SessionsController#destroy` | 必要 | セッションの認証フラグを削除 |
 | GET | `/` | `ProgramsController#index` | 必要 | メイン画面。表示時に聴取状態を更新する場合がある |
 | GET | `/programs` | `ProgramsController#index` | 必要 | resources が生成する一覧ルート |
@@ -75,7 +74,7 @@
 | PATCH/PUT | `/programs/:id` | `ProgramsController#update` | 必要 | 番組更新 |
 | DELETE | `/programs/:id` | `ProgramsController#destroy` | 必要 | 番組削除 |
 | PATCH | `/programs/:id/toggle` | `ProgramsController#toggle` | 必要 | 聴取状態を反転 |
-| GET | `/settings` | `SettingsController#index` | 必要 | テーマ操作と DB 接続情報表示（パスワードは非表示） |
+| GET | `/settings` | `SettingsController#index` | 必要 | テーマ操作とログアウト |
 
 `resources :programs` は 2026-08-12 の対応で `except: [:new, :show]` を指定し、未実装だった `new`／`show` ルートは公開していない。重複していた `get 'programs/index'` も削除した。
 
@@ -88,8 +87,8 @@
 | `app/models/program.rb` | 番組と更新周期のドメインロジック | `Program`、enum、日付計算、聴取記録 |
 | `app/controllers/application_controller.rb` | 全画面共通の認証 | `require_login`、`logged_in?` |
 | `app/controllers/programs_controller.rb` | 番組の表示・CRUD・聴取状態変更 | `index`、`create`、`update`、`destroy`、`toggle` |
-| `app/controllers/sessions_controller.rb` | パスワード不要のログイン処理 | `new`、`create`、`destroy` |
-| `app/controllers/settings_controller.rb` | DB 接続設定の取得 | `SettingsController#index` |
+| `app/controllers/sessions_controller.rb` | パスワードの照合、試行回数の制限、ログアウト | `new`、`create`、`destroy` |
+| `app/controllers/settings_controller.rb` | 設定画面の表示 | `SettingsController#index` |
 | `app/views/` | HTML 画面 | ログイン、メイン、一覧、編集、設定、共通ナビゲーション |
 | `app/javascript/controllers/theme_controller.js` | 表示テーマ | `ThemeController#setTheme`、`toggle` |
 | `config/` | Rails、DB、ルート、Puma、環境別設定 | `routes.rb`、`database.yml`、`puma.rb` |
@@ -122,9 +121,9 @@
 
 ```mermaid
 flowchart TD
-    A[GET /login] --> B[ログインボタン押下]
+    A[GET /login] --> B[パスワードを入力]
     B --> C[POST /login]
-    C --> D[session authenticated = true]
+    C --> D[照合に成功したら<br/>session に印を保存]
     D --> E[GET / または /programs]
     E --> F[ProgramsController#index]
     F --> G{聴取済みで<br/>更新回が変わったか}
@@ -184,6 +183,7 @@ flowchart TD
 
 | 変数 | 用途 | 根拠 |
 |---|---|---|
+| `APP_PASSWORD` | ログイン用のパスワード（12文字以上） | `app/controllers/application_controller.rb` |
 | `DATABASE_URL` | production の DB 接続先 | `config/database.yml` |
 | `RAILS_MASTER_KEY` | production で必要な credentials 復号鍵を外部注入する通常の手段の一つ | `config/environments/production.rb` の `require_master_key=true` |
 | `RAILS_SERVE_STATIC_FILES` | production の静的ファイル配信 | `config/environments/production.rb` |
@@ -235,11 +235,9 @@ controller テストは認証済みセッションを用意せず `:success` を
 
 | 重要度 | 内容 | 根拠・影響 |
 |---|---|---|
-| 高 | ログインにパスワード照合が一切ない | `SessionsController#create` は無条件に `session[:authenticated] = true` を保存する。ユーザーの意図的な要求により 2026-08-12 に導入された仕様であり、公開範囲を限定するなど別の手段でアクセス制御する前提が必要である |
 | 高 | Compose の production 起動に必要な復号鍵の注入定義がない | `Dockerfile` は production を固定し、`config/environments/production.rb` は復号鍵を必須とする。`.dockerignore` は key ファイルを除外し、Compose は `DATABASE_URL` しか渡さない。鍵の安全な外部注入が別途必要である |
-| 中 | 設定画面の固定表示が実接続と一致しない | view は常に `localhost:5432` を表示するが、development は SQLite、Compose 内 DB ホストは `db`、production は `DATABASE_URL` に依存する |
 | 中 | 業務データの完全な妥当性は保証されない | `weekday`・`base_date`・`week_of_month` は presence 必須化していない（未設定を許容する設計のため）。範囲外の値の保存は 2026-08-12 のバリデーション追加で防いでいるが、日付計算に必要な項目が全て揃っていることまでは保証しない |
-| 中 | 認証が session の真偽値だけである | `SessionsController#create` は誰でもログインでき、利用者識別、権限分離は実装されていない |
+| 中 | 利用者の区別がない | 全員が共通の `APP_PASSWORD` でログインする。利用者識別、権限分離は実装していない |
 | 中 | production の Action Cable 構成が実動可能か未確認 | `config/cable.yml` は Redis adapter を指定するが、`Gemfile` の Redis gem はコメントアウトされ、業務 channel もない。Redis 接続を含む起動検証は未実施 |
 | 低 | GET の一覧表示が DB を更新する構造は残っている | `ProgramsController#index` は `Program.reset_stale_listened!` を呼ぶ。モデル側への抽出は済んでいるが、参照リクエストが状態変更を伴う構造自体は変わっていない |
 
@@ -255,7 +253,6 @@ controller テストは認証済みセッションを用意せず `:success` を
 - 現在の production 稼働有無、データ量、実利用者数
 - 意図する隔週仕様、特に基準日と指定曜日が異なる入力を許可するか
 - GET で自動リセットする設計が確定仕様か
-- DB 接続情報を設定画面へ表示する業務上の必要性
 - Docker／Compose／Render 関連ファイルのうち、どれが現在の正規デプロイ手段か
 - テストスイートの現在の実測結果
 
@@ -268,7 +265,7 @@ controller テストは認証済みセッションを用意せず `:success` を
 | CRUD と画面遷移 | [`config/routes.rb`](../config/routes.rb)、[`app/controllers/programs_controller.rb`](../app/controllers/programs_controller.rb)、[`app/views/programs/`](../app/views/programs/) | `create`、`list`、`edit`、`update`、`destroy` |
 | 認証 | [`app/controllers/application_controller.rb`](../app/controllers/application_controller.rb)、[`app/controllers/sessions_controller.rb`](../app/controllers/sessions_controller.rb) | `require_login`、`logged_in?`、`create`、`destroy` |
 | DB 定義 | [`db/schema.rb`](../db/schema.rb)、[`db/migrate/`](../db/migrate/)、[`config/database.yml`](../config/database.yml) | `programs` テーブル、環境別接続 |
-| 設定画面と秘密情報 | [`app/controllers/settings_controller.rb`](../app/controllers/settings_controller.rb)、[`app/views/settings/index.html.erb`](../app/views/settings/index.html.erb) | `SettingsController#index`、`@db_config` |
+| 設定画面 | [`app/controllers/settings_controller.rb`](../app/controllers/settings_controller.rb)、[`app/views/settings/index.html.erb`](../app/views/settings/index.html.erb) | `SettingsController#index` |
 | フロントエンド | [`app/views/`](../app/views/)、[`app/assets/stylesheets/application.css`](../app/assets/stylesheets/application.css)、[`app/javascript/controllers/theme_controller.js`](../app/javascript/controllers/theme_controller.js) | `ThemeController` |
 | 起動と production | [`Gemfile`](../Gemfile)、[`config/puma.rb`](../config/puma.rb)、[`config/environments/production.rb`](../config/environments/production.rb)、[`Procfile`](../Procfile) | Puma、credentials 復号鍵、静的ファイル設定 |
 | コンテナ | [`Dockerfile`](../Dockerfile)、[`docker-compose.yml`](../docker-compose.yml)、[`.dockerignore`](../.dockerignore)、[`bin/docker-entrypoint`](../bin/docker-entrypoint) | build package、復号鍵の除外、`db:prepare`、サービス定義 |

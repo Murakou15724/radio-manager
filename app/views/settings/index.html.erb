@@ -1,7 +1,7 @@
 <div class="page-intro">
   <p class="page-eyebrow">⚙️ 設定</p>
   <h1 class="page-title">設定</h1>
-  <p class="page-subtitle">表示モードや接続情報を確認します</p>
+  <p class="page-subtitle">表示モードを切り替えます</p>
 </div>
 
 <section class="form-section">
@@ -15,40 +15,6 @@
     <div class="settings-actions" data-controller="theme">
       <button type="button" class="secondary-button" data-action="click->theme#setDark">ダークモード</button>
       <button type="button" class="secondary-button" data-action="click->theme#setLight">ライトモード</button>
-    </div>
-  </div>
-</section>
-
-<section class="form-section">
-  <div class="form-section-header">
-    <span class="form-icon">🗄️</span>
-    <h2>データベース接続情報</h2>
-  </div>
-
-  <div class="form-content">
-    <p>DBeaverなどのツールでデータベースに接続するための情報です。</p>
-
-    <div class="db-info">
-      <div class="db-info-row">
-        <span class="detail-label">ホスト</span>
-        <span class="detail-value">localhost</span>
-      </div>
-      <div class="db-info-row">
-        <span class="detail-label">ポート</span>
-        <span class="detail-value">5432</span>
-      </div>
-      <div class="db-info-row">
-        <span class="detail-label">データベース</span>
-        <span class="detail-value"><%= @db_config[:database] %></span>
-      </div>
-      <div class="db-info-row">
-        <span class="detail-label">ユーザー</span>
-        <span class="detail-value"><%= @db_config[:username] %></span>
-      </div>
-      <div class="db-info-row">
-        <span class="detail-label">パスワード</span>
-        <span class="detail-value db-info-masked">非表示（管理者にお問い合わせください）</span>
-      </div>
     </div>
   </div>
 </section>
