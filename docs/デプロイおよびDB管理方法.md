@@ -49,16 +49,7 @@ postgres://postgres.xxxxxxxxxxxx:[YOUR-PASSWORD]@aws-0-ap-northeast-1.pooler.sup
 
 Supabase の Transaction pooler は内部で pgbouncer のトランザクションモードを使っている。このモードでは PostgreSQL の **prepared statement がセッションをまたいで使えない** という制約があり、Rails の `pg` gem はデフォルトで prepared statement を使うため、そのままだと稀に `prepared statement "a1" already exists` のようなエラーが起きることがある。
 
-`config/database.yml` の `production` セクションに以下を追記して無効化しておくと安全である（`url:` と併記できる）。
-
-```yaml
-production:
-  <<: *default
-  url: <%= ENV['DATABASE_URL'] %>
-  prepared_statements: false
-```
-
-（マイグレーションなど Direct connection の 5432 番ポートだけを使う運用にする場合はこの設定は必須ではないが、Web リクエストで pooler を使う本構成では入れておくことを推奨する。）
+そのため、`config/database.yml` の `production` で `prepared_statements: false` を指定している。同じ理由で、接続に結び付く `advisory_locks` も無効にしている。**この2つを外すと、デプロイと画面表示がエラーになる。**
 
 ### 2.4 無料プランの注意点
 
