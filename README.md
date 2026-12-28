@@ -6,7 +6,7 @@
 
 ## 必要な環境
 
-- Ruby 3.2.0（`.ruby-version` 参照）
+- Ruby 3.4.13（`.ruby-version` 参照）
 - Bundler
 - SQLite3（development / test）
 - PostgreSQL（production。`docker-compose.yml` を使う場合は不要）

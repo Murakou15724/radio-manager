@@ -65,7 +65,7 @@ Supabase の Free プランは、一定期間（目安として1週間）デー�
 
 1. Render ダッシュボードで **New → Web Service** を選択
 2. GitHub リポジトリ `radio-manager` を接続し、デプロイ対象のブランチ（`main`）を選ぶ
-3. **Language** は `Ruby` を選択（`.ruby-version` の `3.2.0` が自動的に使われる）
+3. **Language** は `Ruby` を選択（`.ruby-version` の `3.4.13` が自動的に使われる）
 4. **Build Command** に以下を設定する
 
    ```
